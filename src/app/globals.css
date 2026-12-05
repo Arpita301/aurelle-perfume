@@ -1,0 +1,77 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-bg: #0a0a0a;
+  --color-surface: #141414;
+  --color-line: #2a2a2a;
+  --color-ivory: #f2ede4;
+  --color-muted: #8c877e;
+  --color-gold: #c9a24b;
+  --color-gold-soft: #e6cf8f;
+
+  --font-display: var(--font-cormorant), serif;
+  --font-body: var(--font-jost), sans-serif;
+  --font-script: var(--font-pinyon), cursive;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-ivory);
+  font-family: var(--font-jost), sans-serif;
+  font-weight: 300;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--color-gold);
+  color: #000;
+}
+
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--color-bg); }
+::-webkit-scrollbar-thumb { background: var(--color-gold); }
+
+.text-gold-gradient {
+  background: linear-gradient(180deg, #f6e3a1 0%, #c9a24b 55%, #8a6a22 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@keyframes fx-rise {
+  from { opacity: 0; transform: translateY(32px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes fx-pop {
+  0%   { transform: scale(1); }
+  40%  { transform: scale(1.35); }
+  100% { transform: scale(1); }
+}
+.fx-rise { opacity: 0; animation: fx-rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.fx-pop  { animation: fx-pop 0.45s ease-out; }
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-rise { opacity: 1; animation: none; }
+  .fx-pop  { animation: none; }
+}
+/* fades the video edges into the black page */
+.video-fade {
+  -webkit-mask-image: linear-gradient(to bottom, #000 65%, transparent);
+          mask-image: linear-gradient(to bottom, #000 65%, transparent);
+}
+@media (min-width: 1024px) {
+  .video-fade {
+    -webkit-mask-image:
+      linear-gradient(to right, transparent, #000 28%),
+      linear-gradient(to bottom, transparent, #000 12%, #000 88%, transparent);
+    -webkit-mask-composite: source-in;
+            mask-image:
+      linear-gradient(to right, transparent, #000 28%),
+      linear-gradient(to bottom, transparent, #000 12%, #000 88%, transparent);
+            mask-composite: intersect;
+  }
+}
