@@ -32,6 +32,7 @@ const links = [
 },
 { label: "Our Story", href: "/story" },
 { label: "Journal", href: "/journal" },
+{ label: "Contact", href: "/contact" },
 ];
 
 export default function Navbar() {
