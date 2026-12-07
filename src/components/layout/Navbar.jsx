@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown, Search, User, ShoppingBag } from "lucide-react";
+import Image from "next/image";
 import { collections } from "@/data/collections";
 
 const links = [
@@ -166,13 +167,23 @@ export default function Navbar() {
         }`}
       >
         <nav className="mx-auto flex h-20 max-w-[1500px] items-center justify-between gap-6 px-6 md:px-12">
-          {/* Logo */}
-          <Link
-            href="/"
-            className="shrink-0 font-display text-2xl tracking-[0.25em] text-gold-gradient sm:text-3xl"
-          >
-            AURELLE
-          </Link>
+          
+              {/* Logo */}
+      <Link
+        href="/"
+        className="relative flex shrink-0 items-center"
+      >
+        <Image
+          src="/images/Aurelle-Luxury-Perfume-Logo.png"
+          alt="AURELLE Luxury Perfume"
+          width={220}
+          height={70}
+          priority
+          className="h-[60px] w-auto object-contain
+                    transition-transform duration-500
+                    hover:scale-105 sm:h-[70px]"
+        />
+      </Link>
 
           {/* Desktop links */}
           <ul className="hidden items-center gap-8 xl:flex 2xl:gap-10">
