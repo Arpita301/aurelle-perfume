@@ -18,7 +18,7 @@ export default function CollectionsHero() {
           >
             <video
               className="absolute inset-0 h-full w-full object-cover object-center"
-              src="/videos/collection-video.mp4"
+              src="/videos/Collection-video.mp4"
               autoPlay
               muted
               loop

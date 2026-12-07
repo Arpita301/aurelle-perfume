@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, CalendarDays } from "lucide-react";
 import Navbar from "@/components/layout/Navbar";
-import Footer from "@/components/layout/Footer";
+// import Footer from "@/components/layout/Footer";
 
 /* ---------------------------------- DATA --------------------------------- */
 
@@ -266,7 +266,7 @@ export default function JournalPage() {
         </section>
       </main>
 
-      <Footer />
+      {/* <Footer /> */}
     </>
   );
 }
