@@ -273,7 +273,10 @@ export default function Footer() {
               </li>
             ))}
           </ul>
-          <p>© {new Date().getFullYear()} AURELLE. All rights reserved.</p>
+          <p>
+  © {new Date().getFullYear()} AURELLE. Crafted with Elegance by{" "}
+  <span className="text-gold font-medium">Arpita Dey</span>.
+</p>
         </div>
       </div>
     </footer>

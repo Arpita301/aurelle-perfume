@@ -1,18 +1,23 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
-import { MapPin, Mail, Phone } from "lucide-react";
+import { MapPin, Mail, Phone, ChevronDown, Check, Star } from "lucide-react";
 
 /* ------------------------------------------------------------------ */
 /*  CONFIG  (Navbar + Footer come from the root layout, not here)      */
 /* ------------------------------------------------------------------ */
 
-// Change to "/images/scene-liquid-gold.png" if you keep the PNG
 const BG_IMAGE = "/images/scene-liquid-gold.png";
 
 const SUBJECTS = [
+  "Website Design Feedback",
+  "UI/UX Experience",
+  "3D Animation Feedback",
+  "Website Performance",
+  "Suggestions for Improvement",
+  "Bug Report",
   "Fragrance Inquiry",
   "Order Assistance",
   "Shipping & Returns",
@@ -124,10 +129,10 @@ function GoldParticles({ count = 36 }) {
 }
 
 /* ------------------------------------------------------------------ */
-/*  CONTACT FORM                                                       */
+/*  FORM PIECES                                                        */
 /* ------------------------------------------------------------------ */
 
-const INITIAL = { name: "", email: "", phone: "", subject: "", message: "" };
+const INITIAL = { name: "", email: "", phone: "", subject: "", rating: 0, message: "" };
 
 function validate(v) {
   const e = {};
@@ -136,15 +141,17 @@ function validate(v) {
   if (v.phone && !/^[+\d][\d\s\-()]{6,17}$/.test(v.phone)) e.phone = "Please enter a valid phone number.";
   if (!v.subject) e.subject = "Please choose a subject.";
   if (v.message.trim().length < 10) e.message = "Your message should be at least 10 characters.";
+  if (!Number.isInteger(v.rating) || v.rating < 0 || v.rating > 5) e.rating = "Please select a valid rating.";
   return e;
 }
 
 const fieldBase =
   "w-full border border-[#d9b66b]/30 bg-black/30 px-4 py-3 text-sm text-[#f6f0e4] placeholder:text-[#f6f0e4]/40 outline-none transition-all duration-300 focus:border-[#e8cf94] focus:bg-black/50 focus:shadow-[0_0_18px_rgba(217,182,107,0.35)]";
 
-function Field({ label, error, children }) {
+// `as="div"` is used for the dropdown, because buttons inside a <label> cause double-click issues
+function Field({ label, error, children, as: Tag = "label" }) {
   return (
-    <label className="block">
+    <Tag className="block">
       <span className="mb-1.5 block text-[10px] uppercase tracking-[0.25em] text-[#d9b66b]">{label}</span>
       {children}
       <AnimatePresence>
@@ -159,7 +166,125 @@ function Field({ label, error, children }) {
           </motion.span>
         )}
       </AnimatePresence>
-    </label>
+    </Tag>
+  );
+}
+
+/* Custom dropdown: chevron, animated list, selected check, click-outside + Esc to close */
+function SubjectSelect({ value, onChange, options }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+
+  useEffect(() => {
+    const onDown = (e) => {
+      if (ref.current && !ref.current.contains(e.target)) setOpen(false);
+    };
+    const onKey = (e) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, []);
+
+  const pick = (s) => {
+    onChange({ target: { name: "subject", value: s } });
+    setOpen(false);
+  };
+
+  return (
+    <div ref={ref} className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        className={`${fieldBase} flex items-center justify-between text-left ${
+          open ? "border-[#e8cf94] bg-black/50 shadow-[0_0_18px_rgba(217,182,107,0.35)]" : ""
+        }`}
+      >
+        <span className={value ? "text-[#f6f0e4]" : "text-[#f6f0e4]/40"}>
+          {value || "Select a subject"}
+        </span>
+        <ChevronDown
+          size={18}
+          className={`text-[#d9b66b] transition-transform duration-300 ${open ? "rotate-180" : ""}`}
+        />
+      </button>
+
+      <AnimatePresence>
+        {open && (
+          <motion.ul
+            role="listbox"
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.2 }}
+            className="absolute left-0 right-0 top-full z-30 mt-1 max-h-60 overflow-auto border border-[#d9b66b]/40 bg-black/95 shadow-[0_10px_40px_rgba(0,0,0,0.8)] backdrop-blur-xl"
+          >
+            {options.map((s) => {
+              const selected = s === value;
+              return (
+                <li key={s} role="option" aria-selected={selected}>
+                  <button
+                    type="button"
+                    onClick={() => pick(s)}
+                    className={`flex w-full items-center justify-between px-4 py-3 text-left text-sm transition-colors ${
+                      selected
+                        ? "bg-[#d9b66b]/15 text-[#f1dfb0]"
+                        : "text-[#f6f0e4]/80 hover:bg-[#d9b66b]/10 hover:text-[#f1dfb0]"
+                    }`}
+                  >
+                    {s}
+                    {selected && <Check size={16} className="text-[#d9b66b]" />}
+                  </button>
+                </li>
+              );
+            })}
+          </motion.ul>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*  CONTACT FORM                                                       */
+/* ------------------------------------------------------------------ */
+
+function StarRating({ value, onChange }) {
+  const [hovered, setHovered] = useState(0);
+  const labels = ["Select your rating", "Poor", "Fair", "Good", "Very Good", "Excellent"];
+  const activeRating = hovered || value;
+
+  return (
+    <div className="border border-[#d9b66b]/30 bg-black/30 px-4 py-4" onMouseLeave={() => setHovered(0)}>
+      <div role="group" aria-label="Rate your website experience" className="flex items-center justify-center gap-3 sm:gap-5">
+        {[1, 2, 3, 4, 5].map((star) => (
+          <motion.button
+            key={star}
+            type="button"
+            aria-label={`Rate ${star} out of 5 stars`}
+            aria-pressed={value === star}
+            onMouseEnter={() => setHovered(star)}
+            onFocus={() => setHovered(star)}
+            onBlur={() => setHovered(0)}
+            onClick={() => onChange({ target: { name: "rating", value: star } })}
+            whileHover={{ scale: 1.2, y: -3 }}
+            whileTap={{ scale: 0.85 }}
+            className="cursor-pointer rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-[#d9b66b]"
+          >
+            <Star size={30} strokeWidth={1.3} className={`transition-all duration-300 ${star <= activeRating ? "fill-[#d9b66b] text-[#e8cf94] drop-shadow-[0_0_8px_rgba(217,182,107,0.6)]" : "fill-transparent text-[#d9b66b]/50"}`} />
+          </motion.button>
+        ))}
+      </div>
+      <AnimatePresence mode="wait">
+        <motion.p key={activeRating} initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -5 }} transition={{ duration: 0.2 }} aria-live="polite" className="mt-3 text-center text-xs tracking-wider text-[#e8cf94]">
+          {labels[activeRating]}{activeRating > 0 && ` · ${activeRating}/5`}
+        </motion.p>
+      </AnimatePresence>
+    </div>
   );
 }
 
@@ -168,6 +293,7 @@ function ContactForm() {
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
+  const [submitError, setSubmitError] = useState("");
 
   const onChange = (e) => {
     const { name, value } = e.target;
@@ -177,25 +303,54 @@ function ContactForm() {
 
   const onSubmit = async (e) => {
     e.preventDefault();
+    if (loading) return;
+    setSubmitError("");
     const found = validate(values);
     setErrors(found);
     if (Object.keys(found).length) return;
 
     setLoading(true);
-    // TODO: replace with a real API call when the backend is ready
-    await new Promise((r) => setTimeout(r, 1200));
-    setLoading(false);
-    setSent(true);
+    try {
+      const accessKey = process.env.NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY;
+      if (!accessKey) throw new Error("Missing Web3Forms access key.");
+
+      const response = await fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({
+          access_key: accessKey,
+          subject: `AURELLE Feedback - ${values.subject}`,
+          from_name: "AURELLE Website",
+          name: values.name.trim(),
+          email: values.email.trim(),
+          phone: values.phone.trim() || "Not provided",
+          feedback_type: values.subject,
+          rating: values.rating ? `${values.rating}/5` : "Not rated",
+          message: values.message.trim(),
+        }),
+      });
+      const data = await response.json();
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || "Submission failed.");
+      }
+      setSent(true);
+    } catch (error) {
+      console.error("Web3Forms submission failed:", error);
+      setSubmitError("Unable to send your message. Please try again.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   const reset = () => {
     setValues(INITIAL);
     setErrors({});
     setSent(false);
+    setSubmitError("");
   };
 
   return (
-    <div className="relative overflow-hidden border border-[#d9b66b]/40 bg-black/40 p-6 shadow-[0_0_60px_rgba(0,0,0,0.6)] backdrop-blur-xl sm:p-9">
+    <div className="relative border border-[#d9b66b]/40 bg-black/40 p-6 shadow-[0_0_60px_rgba(0,0,0,0.6)] backdrop-blur-xl sm:p-9">
       <span className="pointer-events-none absolute inset-0 bg-gradient-to-br from-[#d9b66b]/10 via-transparent to-transparent" />
 
       <AnimatePresence mode="wait">
@@ -222,7 +377,7 @@ function ContactForm() {
             </svg>
             <h3 className="mt-6 font-serif text-3xl text-[#f6f0e4]">Message Sent</h3>
             <p className="mt-3 max-w-xs text-sm leading-relaxed text-[#f6f0e4]/70">
-              Thank you, {values.name.split(" ")[0]}. A member of the AURELLE team will be in touch shortly.
+              Thank you, {values.name.split(" ")[0]}. Your feedback has been successfully submitted. We appreciate your time.
             </p>
             <button
               onClick={reset}
@@ -242,6 +397,7 @@ function ContactForm() {
             <Field label="Full Name" error={errors.name}>
               <input name="name" value={values.name} onChange={onChange} placeholder="Your full name" className={fieldBase} />
             </Field>
+
             <div className="grid gap-5 sm:grid-cols-2">
               <Field label="Email Address" error={errors.email}>
                 <input type="email" name="email" value={values.email} onChange={onChange} placeholder="you@example.com" className={fieldBase} />
@@ -250,17 +406,24 @@ function ContactForm() {
                 <input type="tel" name="phone" value={values.phone} onChange={onChange} placeholder="+00 000 000 0000" className={fieldBase} />
               </Field>
             </div>
-            <Field label="Subject" error={errors.subject}>
-              <select name="subject" value={values.subject} onChange={onChange} className={`${fieldBase} appearance-none`}>
-                <option value="" className="bg-black">Select a subject</option>
-                {SUBJECTS.map((s) => (
-                  <option key={s} value={s} className="bg-black">{s}</option>
-                ))}
-              </select>
+
+            <Field label="Subject" error={errors.subject} as="div">
+              <SubjectSelect value={values.subject} onChange={onChange} options={SUBJECTS} />
             </Field>
+
+            <Field label="Rate Your Website Experience (Optional)" error={errors.rating} as="div">
+              <StarRating value={values.rating} onChange={onChange} />
+            </Field>
+
             <Field label="Your Message" error={errors.message}>
-              <textarea name="message" rows={4} value={values.message} onChange={onChange} placeholder="How may we assist you?" className={`${fieldBase} resize-none`} />
+              <textarea name="message" rows={4} value={values.message} onChange={onChange} placeholder="Share your feedback or tell us how we may assist you..." className={`${fieldBase} resize-none`} />
             </Field>
+
+            {submitError && (
+              <p role="alert" className="text-sm text-[#f0a46b]">{submitError}</p>
+            )}
+            <p className="text-xs text-[#f6f0e4]/60">Your details will be used to review your feedback and respond to your message.</p>
+
             <GoldButton type="submit" disabled={loading} className="w-full">
               {loading ? "Sending..." : "Submit Message"}
             </GoldButton>
@@ -280,15 +443,19 @@ function Hero() {
     document.getElementById("contact-form")?.scrollIntoView({ behavior: "smooth", block: "center" });
 
   return (
-    <section className="relative isolate overflow-hidden">
-      {/* slow cinematic zoom */}
-      <motion.div
-        className="absolute inset-0 -z-30 bg-cover bg-center"
-        style={{ backgroundImage: `url(${BG_IMAGE})` }}
-        initial={{ scale: 1 }}
-        animate={{ scale: 1.12 }}
-        transition={{ duration: 28, ease: "linear", repeat: Infinity, repeatType: "reverse" }}
-      />
+    // NOTE: no overflow-hidden here; it would clip the dropdown list. The background layer clips itself.
+    <section className="relative isolate">
+      <div className="absolute inset-0 -z-30 overflow-hidden">
+        {/* slow cinematic zoom */}
+        <motion.div
+          className="absolute inset-0 bg-cover bg-center"
+          style={{ backgroundImage: `url(${BG_IMAGE})` }}
+          initial={{ scale: 1 }}
+          animate={{ scale: 1.12 }}
+          transition={{ duration: 28, ease: "linear", repeat: Infinity, repeatType: "reverse" }}
+        />
+      </div>
+
       {/* dark overlay + golden glow */}
       <div className="absolute inset-0 -z-20 bg-gradient-to-r from-black/85 via-black/60 to-black/80" />
       <div className="absolute inset-0 -z-20 bg-gradient-to-t from-black via-transparent to-black/50" />
@@ -393,7 +560,7 @@ function Closing() {
         </Reveal>
         <Reveal delay={0.4}>
           <div className="mt-10">
-            <GoldButton href="/collection">Explore Our Collection</GoldButton>
+            <GoldButton href="/collections">Explore Our Collection</GoldButton>
           </div>
         </Reveal>
       </div>
@@ -407,7 +574,7 @@ function Closing() {
 
 export default function ContactPage() {
   return (
-    <main className="bg-black text-[#f6f0e4]">
+    <main className="overflow-x-hidden bg-black text-[#f6f0e4]">
       <Hero />
       <ContactInfo />
       <Closing />

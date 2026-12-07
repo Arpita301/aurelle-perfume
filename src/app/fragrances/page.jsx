@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import ProductCard from "@/components/shop/ProductCard";
+import FilterTabs from "@/components/shop/FilterTabs";
 import AnimatedText from "@/components/ui/AnimatedText";
 import { products } from "@/data/products";
 
@@ -30,11 +31,11 @@ export default async function FragrancesPage({ searchParams }) {
   });
 
   return (
-    <main className="bg-bg">
+    <main className="overflow-x-hidden bg-bg">
       {/* Hero with video background */}
-      <section className="relative isolate flex min-h-[75vh] items-center overflow-hidden">
+      <section className="relative isolate flex min-h-[70svh] items-center overflow-hidden sm:min-h-[75vh]">
         <video
-          className="absolute inset-y-0 right-0 -z-20 h-full w-full object-cover object-center lg:w-[62%] lg:[mask-image:linear-gradient(to_right,transparent_0%,black_40%)]"
+          className="absolute inset-y-0 right-0 -z-20 h-full w-full object-cover object-[65%_center] sm:object-center lg:w-[62%] lg:[mask-image:linear-gradient(to_right,transparent_0%,black_40%)]"
           src="/videos/Fragnance-video.mp4"
           autoPlay
           muted
@@ -43,29 +44,27 @@ export default async function FragrancesPage({ searchParams }) {
           preload="auto"
           aria-hidden="true"
         />
-        {/* readability overlays */}
-        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-black/85 via-black/40 to-transparent lg:hidden" />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-black/90 via-black/55 to-black/25 sm:from-black/85 sm:via-black/40 sm:to-transparent lg:hidden" />
         <div className="absolute inset-0 -z-10 bg-gradient-to-b from-black/50 via-transparent to-bg" />
 
-        <div className="mx-auto w-full max-w-[1500px] px-6 pb-28 pt-36 md:px-12">
-          <div className="flex items-center gap-5">
-            <span className="h-px w-12 bg-gold" />
+        <div className="mx-auto w-full max-w-[1500px] px-5 pb-20 pt-28 sm:px-6 sm:pb-24 sm:pt-32 md:px-12 md:pb-28 md:pt-36">
+          <div className="flex items-center gap-3 sm:gap-5">
+            <span className="h-px w-10 bg-gold sm:w-12" />
             <AnimatedText
               as="p"
               by="char"
               stagger={30}
               text="Our Fragrances"
-              className="font-body text-xs tracking-[0.5em] text-gold uppercase"
+              className="font-body text-[11px] tracking-[0.35em] text-gold uppercase sm:text-xs sm:tracking-[0.5em]"
             />
           </div>
 
-          {/* key replays the animation when the filter tab changes */}
           <AnimatedText
             key={active.key}
             as="h1"
             delay={200}
             text={active.key === "all" ? "All Fragrances" : active.label}
-            className="mt-6 font-display text-6xl leading-[1.05] md:text-8xl"
+            className="mt-5 font-display text-5xl leading-[1.05] sm:mt-6 sm:text-6xl md:text-8xl"
             wordClassName="text-gold-gradient"
           />
 
@@ -74,12 +73,12 @@ export default async function FragrancesPage({ searchParams }) {
             delay={700}
             stagger={60}
             text="Discover a world of timeless elegance in every bottle."
-            className="mt-6 max-w-md font-display text-2xl italic leading-snug text-ivory/90"
+            className="mt-5 max-w-[17rem] font-display text-xl italic leading-snug text-ivory/90 sm:mt-6 sm:max-w-md sm:text-2xl"
           />
 
           <Link
             href="#collection"
-            className="group mt-10 inline-flex items-center gap-3 rounded-full border border-gold px-8 py-3 font-body text-sm text-ivory transition duration-300 hover:bg-gold hover:text-black focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-soft"
+            className="group mt-8 inline-flex items-center gap-3 rounded-full border border-gold px-7 py-3 font-body text-sm text-ivory transition duration-300 hover:bg-gold hover:text-black focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-soft sm:mt-10 sm:px-8"
           >
             Explore Collection
             <ArrowRight size={16} className="transition-transform duration-300 group-hover:translate-x-1" />
@@ -88,34 +87,16 @@ export default async function FragrancesPage({ searchParams }) {
       </section>
 
       {/* Filter tabs */}
-      <div className="relative z-10 -mt-10 px-6">
-        <nav
-          aria-label="Filter fragrances"
-          className="mx-auto flex max-w-fit items-center gap-3 overflow-x-auto pb-2 md:gap-5"
-        >
-          {TABS.map((t, i) => (
-            <div key={t.key} className="flex shrink-0 items-center gap-3 md:gap-5">
-              <Link
-                href={t.href}
-                scroll={false}
-                aria-current={t.key === active.key ? "page" : undefined}
-                className={`rounded-full px-6 py-2.5 font-body text-sm whitespace-nowrap transition duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-soft ${
-                  t.key === active.key
-                    ? "bg-gradient-to-r from-gold-soft to-gold font-medium text-black"
-                    : "border border-gold/50 bg-black/40 text-ivory backdrop-blur-sm hover:border-gold hover:text-gold"
-                }`}
-              >
-                {t.label}
-              </Link>
-              {i < TABS.length - 1 && <span className="hidden h-6 w-px bg-line md:block" />}
-            </div>
-          ))}
-        </nav>
+      <div className="relative z-10 -mt-8 md:-mt-10">
+        <FilterTabs tabs={TABS} activeKey={active.key} />
       </div>
 
       {/* Grid */}
-      <section id="collection" className="mx-auto max-w-[1500px] scroll-mt-28 px-6 pb-28 pt-14 md:px-12">
-        <p className="mb-8 text-center font-body text-sm text-muted">
+      <section
+        id="collection"
+        className="mx-auto max-w-[1500px] scroll-mt-24 px-5 pb-20 pt-10 sm:px-6 sm:pb-28 sm:pt-14 md:px-12"
+      >
+        <p className="mb-6 text-center font-body text-sm text-muted sm:mb-8">
           {q ? <>Results for “{q}” · </> : null}
           {list.length} {list.length === 1 ? "fragrance" : "fragrances"}
         </p>
@@ -123,15 +104,15 @@ export default async function FragrancesPage({ searchParams }) {
         {list.length > 0 ? (
           <div
             key={`${active.key}-${term}`}
-            className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4"
+            className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-6 lg:grid-cols-4"
           >
             {list.map((p, i) => (
               <ProductCard key={p.id} product={p} index={i} />
             ))}
           </div>
         ) : (
-          <div className="py-24 text-center">
-            <p className="font-display text-3xl text-gold-soft">No fragrances found</p>
+          <div className="py-20 text-center sm:py-24">
+            <p className="font-display text-2xl text-gold-soft sm:text-3xl">No fragrances found</p>
             <p className="mt-2 font-body text-sm text-muted">Try a different search or filter.</p>
             <Link
               href="/fragrances"

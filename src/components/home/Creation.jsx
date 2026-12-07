@@ -108,16 +108,15 @@ export default function Creation() {
       id="creation"
       ref={sectionRef}
       aria-labelledby="creation-heading"
-      className="relative isolate flex min-h-screen flex-col justify-end overflow-hidden bg-black"
+      className="relative isolate flex min-h-[100svh] flex-col overflow-hidden bg-black pt-16 md:justify-end md:pt-0"
     >
-      {/* Hidden heading, kept for screen readers and search engines */}
       <h2 id="creation-heading" className="sr-only">
         The Art of Creating a Fragrance
       </h2>
 
-      {/* Full-bleed background video */}
+      {/* Video: in-flow 16:9 on mobile, full-bleed background from md up */}
       <div
-        className="absolute inset-0 -z-20"
+        className="relative -z-20 aspect-video w-full md:absolute md:inset-0 md:aspect-auto"
         style={{
           opacity: show ? 1 : 0,
           transform: show ? "scale(1)" : "scale(1.06)",
@@ -135,19 +134,20 @@ export default function Creation() {
           muted
           loop
           playsInline
-          preload="metadata"
+          preload="auto"
           aria-hidden="true"
         />
+        {/* Mobile only: blend the video's bottom edge into the black below */}
+        <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black to-transparent md:hidden" />
       </div>
 
-      {/* Overlays: soft fades top and bottom so the steps stay readable */}
-      <div className="absolute inset-0 -z-10 bg-black/25" />
-      <div className="absolute inset-x-0 top-0 -z-10 h-40 bg-gradient-to-b from-black to-transparent" />
-      <div className="absolute inset-x-0 bottom-0 -z-10 h-72 bg-gradient-to-t from-black via-black/80 to-transparent" />
+      {/* Desktop overlays */}
+      <div className="absolute inset-0 -z-10 hidden bg-black/25 md:block" />
+      <div className="absolute inset-x-0 top-0 -z-10 hidden h-40 bg-gradient-to-b from-black to-transparent md:block" />
+      <div className="absolute inset-x-0 bottom-0 -z-10 hidden h-72 bg-gradient-to-t from-black via-black/80 to-transparent md:block" />
 
-      {/* Steps row: hover, focus or tap a column to light it up in gold */}
       <ul
-        className="relative grid gap-8 px-6 pb-12 pt-32 sm:grid-cols-2 md:px-[50px] lg:grid-cols-4 lg:gap-0"
+        className="relative grid gap-5 px-5 pb-10 pt-6 sm:grid-cols-2 sm:gap-x-8 sm:gap-y-6 sm:px-8 md:px-[50px] md:pb-12 md:pt-32 lg:grid-cols-4 lg:gap-0"
         style={fade(show, 600, 20)}
       >
         {STEPS.map((s, i) => {
@@ -160,27 +160,25 @@ export default function Creation() {
               onMouseEnter={() => setActive(i)}
               onFocus={() => setActive(i)}
               onClick={() => setActive(i)}
-              className={`relative cursor-default outline-none focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-[#e8d28f] ${
-                i === 0 ? "lg:pr-8" : "lg:px-8"
-              }`}
+              className={`relative cursor-default border-l-2 pl-4 outline-none transition-colors duration-500 focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-[#e8d28f] lg:border-l-0 ${
+                on ? "border-[#c9b183]" : "border-[#f1ead9]/20"
+              } ${i === 0 ? "lg:pl-0 lg:pr-8" : "lg:px-8"}`}
             >
-              {/* vertical divider between columns */}
               {i > 0 && (
                 <span
                   aria-hidden="true"
                   className="absolute left-0 top-0 hidden h-full w-px bg-[#f1ead9]/30 lg:block"
                 />
               )}
-
               <p
-                className={`text-[length:clamp(18px,1.7vw,24px)] uppercase tracking-[0.04em] transition-colors duration-500 ${SERIF} ${
+                className={`text-[length:clamp(16px,1.7vw,24px)] uppercase tracking-[0.04em] transition-colors duration-500 ${SERIF} ${
                   on ? "text-[#c9b183]" : "text-[#efe6d2]"
                 }`}
               >
                 {s.no} — {s.title}
               </p>
               <p
-                className={`mt-1.5 text-[15px] transition-colors duration-500 ${SERIF} ${
+                className={`mt-1 text-[14px] transition-colors duration-500 md:mt-1.5 md:text-[15px] ${SERIF} ${
                   on ? "text-[#cdb48a]" : "text-[#bfb391]"
                 }`}
               >

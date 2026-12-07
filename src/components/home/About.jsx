@@ -184,7 +184,7 @@ function Tile({ item }) {
       }}
     >
       <Link
-        href={`/collection#${item.id}`}
+        href={`/collections`}
         onMouseMove={onMove}
         onClick={onClick}
         data-active={active ? "true" : "false"}
@@ -400,7 +400,7 @@ export default function Featured() {
             Seven fragrances, bottled by hand in small batches.
           </p>
           <Link
-            href="/collection"
+            href="/collections"
             className="group mt-4 inline-flex items-center gap-3 border-b border-[#c9a54e]/50 pb-1 text-[15px] text-[#e8d28f] transition-colors hover:border-[#e8d28f] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#e8d28f]"
           >
             View Full Collection

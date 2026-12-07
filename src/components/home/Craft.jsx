@@ -136,14 +136,14 @@ export default function Craft() {
     return () => io.disconnect();
   }, [reduced]);
 
-  return (
+    return (
     <section
       id="craft"
       ref={sectionRef}
       aria-labelledby="craft-heading"
-      className="relative isolate flex min-h-screen flex-col overflow-hidden bg-black"
+      className="relative isolate flex min-h-[100svh] flex-col overflow-hidden bg-black"
     >
-      {/* Video, anchored right on desktop and full-bleed on mobile */}
+      {/* Video: full-bleed on mobile/tablet, anchored right on desktop */}
       <div
         className="absolute inset-y-0 right-0 -z-20 w-full lg:w-[70%]"
         style={{
@@ -168,20 +168,20 @@ export default function Craft() {
         />
       </div>
 
-      {/* Overlays: dark on the left for the text, soft fades top and bottom */}
-      <div className="absolute inset-0 -z-10 bg-black/55 lg:hidden" />
+      {/* Overlays */}
+      <div className="absolute inset-0 -z-10 bg-gradient-to-b from-black/70 via-black/55 to-black/70 lg:hidden" />
       <div className="absolute inset-0 -z-10 hidden bg-gradient-to-r from-black via-black/85 via-35% to-transparent to-70% lg:block" />
-      <div className="absolute inset-x-0 top-0 -z-10 h-40 bg-gradient-to-b from-black to-transparent" />
-      <div className="absolute inset-x-0 bottom-0 -z-10 h-64 bg-gradient-to-t from-black via-black/70 to-transparent" />
+      <div className="absolute inset-x-0 top-0 -z-10 h-32 bg-gradient-to-b from-black to-transparent md:h-40" />
+      <div className="absolute inset-x-0 bottom-0 -z-10 h-48 bg-gradient-to-t from-black via-black/70 to-transparent md:h-64" />
 
       {/* Text block */}
       <div
         ref={contentRef}
-        className="flex flex-1 items-center px-6 pb-10 pt-32 md:px-[50px]"
+        className="flex flex-1 items-center px-5 pb-8 pt-28 sm:px-8 md:px-[50px] md:pb-10 md:pt-32"
       >
-        <div className="max-w-[600px]">
+        <div className="w-full max-w-[600px]">
           <p
-            className="text-[14px] uppercase tracking-[0.18em]"
+            className="text-[12px] uppercase tracking-[0.16em] md:text-[14px] md:tracking-[0.18em]"
             style={{ color: GOLD_MUTED, ...fade(show, 100, 10) }}
           >
             The Soul of Aurelle
@@ -189,24 +189,24 @@ export default function Craft() {
 
           <h2
             id="craft-heading"
-            className={`mt-6 text-[length:clamp(52px,min(10.5vh,12vw),108px)] italic leading-[0.98] ${SERIF}`}
+            className={`mt-5 text-[length:clamp(44px,min(10.5vh,12vw),108px)] italic leading-[0.98] md:mt-6 ${SERIF}`}
           >
             <MaskLine text="The Art of" show={show} delay={250} color={GOLD} />
             <MaskLine text="Perfumery." show={show} delay={550} color={CREAM} />
           </h2>
 
           <p
-            className={`mt-8 max-w-[440px] text-[17px] leading-[1.6] text-[#f1ead9]/90 ${SERIF}`}
+            className={`mt-6 max-w-[440px] text-[16px] leading-[1.6] text-[#f1ead9]/90 md:mt-8 md:text-[17px] ${SERIF}`}
             style={fade(show, 1000)}
           >
             {PARAGRAPH}
           </p>
 
-          {/* Outlined button with a left-to-right fill on hover */}
-          <div className="mt-9" style={fade(show, 1250)}>
+          {/* Full-width button on phones, auto width from sm up */}
+          <div className="mt-8 md:mt-9" style={fade(show, 1250)}>
             <Link
               href="/story"
-              className="group relative inline-block overflow-hidden border border-[#f1ead9]/70 px-8 py-4 text-[13px] uppercase tracking-[0.2em] text-[#f4efe6] transition-colors duration-500 hover:border-[#f4efe6] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#e8d28f]"
+              className="group relative block w-full overflow-hidden border border-[#f1ead9]/70 px-8 py-4 text-center text-[12px] uppercase tracking-[0.2em] text-[#f4efe6] transition-colors duration-500 hover:border-[#f4efe6] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#e8d28f] sm:inline-block sm:w-auto md:text-[13px]"
             >
               <span
                 aria-hidden="true"
@@ -220,19 +220,19 @@ export default function Craft() {
         </div>
       </div>
 
-      {/* Notes row: hover, focus or tap a column to light it up in gold */}
+      {/* Notes: stacked with a left rule on mobile, 3 columns from md up */}
       <ul
-        className="relative grid gap-8 px-6 pb-12 md:grid-cols-[1fr_1.3fr_1fr] md:gap-0 md:px-[50px]"
+        className="relative grid gap-5 px-5 pb-10 sm:px-8 md:grid-cols-[1fr_1.3fr_1fr] md:gap-0 md:px-[50px] md:pb-12"
         style={fade(show, 1500, 20)}
       >
         {NOTES.map((n, i) => {
           const on = active === i;
           const align =
             i === 0
-              ? "md:pr-8 md:text-left"
+              ? "md:pl-0 md:pr-8 md:text-left"
               : i === 1
               ? "md:px-8 md:text-center"
-              : "md:pl-8 md:text-right";
+              : "md:pl-8 md:pr-0 md:text-right";
 
           return (
             <li
@@ -241,9 +241,11 @@ export default function Craft() {
               onMouseEnter={() => setActive(i)}
               onFocus={() => setActive(i)}
               onClick={() => setActive(i)}
-              className={`relative cursor-default outline-none focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-[#e8d28f] ${align}`}
+              className={`relative cursor-default border-l-2 pl-4 outline-none transition-colors duration-500 focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-[#e8d28f] md:border-l-0 ${
+                on ? "border-[#c9b183]" : "border-[#f1ead9]/20"
+              } ${align}`}
             >
-              {/* vertical divider between columns */}
+              {/* vertical divider between columns (desktop only) */}
               {i > 0 && (
                 <span
                   aria-hidden="true"
@@ -252,14 +254,14 @@ export default function Craft() {
               )}
 
               <p
-                className={`text-[length:clamp(18px,1.9vw,26px)] uppercase tracking-[0.04em] transition-colors duration-500 ${SERIF} ${
+                className={`text-[length:clamp(16px,1.9vw,26px)] uppercase tracking-[0.04em] transition-colors duration-500 ${SERIF} ${
                   on ? "text-[#c9b183]" : "text-[#efe6d2]"
                 }`}
               >
                 {n.no} — {n.title}
               </p>
               <p
-                className={`mt-1.5 text-[15px] transition-colors duration-500 ${SERIF} ${
+                className={`mt-1 text-[14px] transition-colors duration-500 md:mt-1.5 md:text-[15px] ${SERIF} ${
                   on ? "text-[#cdb48a]" : "text-[#bfb391]"
                 }`}
               >
